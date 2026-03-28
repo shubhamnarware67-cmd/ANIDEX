@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Mood Picker{% endblock %}
+{% block content %}
+<div class="browse-page">
+  <div class="browse-header">
+    <h1>Mood-Based Recommendations</h1>
+    <p>Pick your mood and we'll find the perfect anime for you</p>
+  </div>
+  <div class="mood-picker-grid">
+    {% for val, label in mood_choices %}
+    <a href="?mood={{ val }}" class="mood-big-card {% if current_mood == val %}active{% endif %} mood-{{ val }}">
+      <span class="mood-emoji">{% if val == 'action' %}⚔️{% elif val == 'happy' %}😄{% elif val == 'sad' %}😢{% elif val == 'adventure' %}🌟{% elif val == 'thriller' %}🌙{% else %}❤️{% endif %}</span>
+      <strong>{{ label }}</strong>
+    </a>
+    {% endfor %}
+  </div>
+  {% if current_mood %}
+  <div class="mood-results">
+    <div class="section-hd">
+      <h2>{{ current_mood|capfirst }} Anime ({{ anime_list.count }})</h2>
+    </div>
+    <div class="anime-grid">
+      {% for a in anime_list %}
+        {% include 'includes/anime_card.html' with anime=a %}
+      {% empty %}
+        <div class="empty-page"><p>No anime found for this mood yet.</p></div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
