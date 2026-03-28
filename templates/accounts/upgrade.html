@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Upgrade to Premium{% endblock %}
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card wide">
+    <div class="auth-logo">ANI<span>DEX</span></div>
+    <h2>Upgrade to Premium</h2>
+    <p class="auth-sub">Unlock unlimited anime, ad-free streaming and exclusive simulcasts</p>
+    <div class="upgrade-perks">
+      <div class="up-perk"><i class="fa fa-check-circle"></i> Access all premium anime</div>
+      <div class="up-perk"><i class="fa fa-check-circle"></i> Zero ads forever</div>
+      <div class="up-perk"><i class="fa fa-check-circle"></i> Simulcasts on day 1</div>
+      <div class="up-perk"><i class="fa fa-check-circle"></i> 7-day free trial</div>
+    </div>
+    <div class="upgrade-price">
+      <span class="up-price">₹299</span><span class="up-period">/month</span>
+    </div>
+    <form method="POST" class="auth-form">
+      {% csrf_token %}
+      <button type="submit" class="btn-gold" style="width:100%;font-size:16px;padding:14px">
+        <i class="fa fa-star"></i> Activate Premium (Simulated)
+      </button>
+    </form>
+    <div class="auth-footer">
+      <a href="{% url 'home' %}">← Back to home</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
