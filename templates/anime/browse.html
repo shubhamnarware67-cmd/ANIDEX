@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Browse Anime{% endblock %}
+
+{% block content %}
+<div class="browse-page">
+  <div class="browse-header">
+    <h1>Browse Anime</h1>
+    <p>{{ anime_list.count }} titles found</p>
+  </div>
+
+  <!-- FILTERS -->
+  <form method="GET" action="{% url 'browse' %}" class="filter-bar">
+    <input type="text" name="q" placeholder="Search..." value="{{ query }}">
+    <select name="genre">
+      <option value="">All Genres</option>
+      {% for val, label in genre_choices %}
+        <option value="{{ val }}" {% if current_genre == val %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="mood">
+      <option value="">All Moods</option>
+      {% for val, label in mood_choices %}
+        <option value="{{ val }}" {% if current_mood == val %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="status">
+      <option value="">All Status</option>
+      {% for val, label in status_choices %}
+        <option value="{{ val }}" {% if current_status == val %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="sort">
+      <option value="-created_at" {% if sort == '-created_at' %}selected{% endif %}>Newest</option>
+      <option value="-rating"     {% if sort == '-rating'     %}selected{% endif %}>Top Rated</option>
+      <option value="-views"      {% if sort == '-views'      %}selected{% endif %}>Most Watched</option>
+      <option value="title"       {% if sort == 'title'       %}selected{% endif %}>A–Z</option>
+    </select>
+    <button type="submit" class="btn-primary-sm">Filter</button>
+    <a href="{% url 'browse' %}" class="btn-ghost-sm">Reset</a>
+  </form>
+
+  <!-- GRID -->
+  {% if anime_list %}
+  <div class="anime-grid lg">
+    {% for a in anime_list %}
+      {% include 'includes/anime_card.html' with anime=a %}
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-page">
+    <i class="fa fa-search"></i>
+    <h3>No anime found</h3>
+    <p>Try adjusting your filters or <a href="{% url 'browse' %}">browse all</a>.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
