@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Go Premium{% endblock %}
+{% block content %}
+<div class="premium-page">
+  <div class="premium-page-hero">
+    <p class="prem-eyebrow">✦ AniDex Premium</p>
+    <h1>UNLOCK THE FULL EXPERIENCE</h1>
+    <p>Get unlimited access to the entire AniDex library — no ads, no limits.</p>
+  </div>
+  <div class="plans-grid">
+    <div class="plan-card">
+      <div class="plan-name">Free</div>
+      <div class="plan-price">₹0<span>/mo</span></div>
+      <ul class="plan-features">
+        <li><i class="fa fa-check"></i> Access to free anime</li>
+        <li><i class="fa fa-check"></i> Basic watchlist</li>
+        <li><i class="fa fa-check"></i> Community comments</li>
+        <li class="no"><i class="fa fa-times"></i> Premium anime locked</li>
+        <li class="no"><i class="fa fa-times"></i> Ads shown</li>
+        <li class="no"><i class="fa fa-times"></i> No simulcasts</li>
+      </ul>
+      <a href="{% url 'register' %}" class="btn-ghost-lg">Get Started Free</a>
+    </div>
+    <div class="plan-card featured">
+      <div class="plan-badge">Most Popular</div>
+      <div class="plan-name">Premium</div>
+      <div class="plan-price">₹299<span>/mo</span></div>
+      <ul class="plan-features">
+        <li><i class="fa fa-check"></i> All free anime</li>
+        <li><i class="fa fa-check"></i> All premium anime</li>
+        <li><i class="fa fa-check"></i> Ad-free experience</li>
+        <li><i class="fa fa-check"></i> Simulcast on day 1</li>
+        <li><i class="fa fa-check"></i> Offline downloads</li>
+        <li><i class="fa fa-check"></i> Priority support</li>
+      </ul>
+      <a href="{% url 'upgrade_premium' %}" class="btn-gold">
+        <i class="fa fa-star"></i> Go Premium — ₹299/mo
+      </a>
+      <div class="trial-note">7-day free trial included</div>
+    </div>
+    <div class="plan-card">
+      <div class="plan-name">Annual</div>
+      <div class="plan-price">₹199<span>/mo</span></div>
+      <ul class="plan-features">
+        <li><i class="fa fa-check"></i> Everything in Premium</li>
+        <li><i class="fa fa-check"></i> Save 33% vs monthly</li>
+        <li><i class="fa fa-check"></i> Early access features</li>
+        <li><i class="fa fa-check"></i> Exclusive badge</li>
+        <li><i class="fa fa-check"></i> Family sharing (2 screens)</li>
+        <li><i class="fa fa-check"></i> Dedicated support</li>
+      </ul>
+      <a href="{% url 'upgrade_premium' %}" class="btn-ghost-lg">Get Annual Plan</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
