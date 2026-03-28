@@ -1,0 +1,26 @@
+{% load static %}
+<div class="anime-card">
+  <a href="{{ anime.get_absolute_url }}">
+    <div class="card-thumb">
+      {% if anime.thumbnail %}
+        <img src="{{ anime.thumbnail.url }}" alt="{{ anime.title }}" loading="lazy">
+      {% else %}
+        <div class="thumb-placeholder tp-{{ forloop.counter|default:'1' }}"></div>
+      {% endif %}
+      {% if anime.is_premium %}
+        <span class="badge-prem">PREMIUM</span>
+      {% endif %}
+      <div class="card-overlay">
+        <div class="play-circle"><i class="fa fa-play"></i></div>
+      </div>
+      <div class="card-ep-badge">{{ anime.total_episodes }} eps</div>
+    </div>
+    <div class="card-info">
+      <div class="card-title">{{ anime.title }}</div>
+      <div class="card-meta">
+        <span>{{ anime.release_year }}</span>
+        <span class="card-rating"><i class="fa fa-star"></i> {{ anime.rating }}</span>
+      </div>
+    </div>
+  </a>
+</div>
