@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid-overlay"></div>
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-badge"><span class="badge-dot"></span> New Episodes Every Week</div>
+      <h1 class="hero-title">YOUR ANIME<br><span class="accent">UNIVERSE</span><br>AWAITS<span class="gold">.</span></h1>
+      <p class="hero-sub">Stream thousands of anime titles — from timeless classics to simulcasts airing this season. Track your progress, discover hidden gems.</p>
+      <div class="hero-btns">
+        <a href="{% url 'browse' %}" class="btn-hero">
+          <i class="fa fa-play"></i> Start Watching
+        </a>
+        <a href="{% url 'random_anime' %}" class="btn-hero-outline">
+          <i class="fa fa-dice"></i> Random Pick
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div class="hstat"><span class="hstat-num">12K+</span><span class="hstat-lbl">Anime Titles</span></div>
+        <div class="hstat"><span class="hstat-num">4.8M</span><span class="hstat-lbl">Active Users</span></div>
+        <div class="hstat"><span class="hstat-num">98%</span><span class="hstat-lbl">Satisfaction</span></div>
+      </div>
+    </div>
+    {% if featured %}
+    <div class="hero-card">
+      <div class="featured-poster">
+        {% if featured.thumbnail %}
+          <img src="{{ featured.thumbnail.url }}" alt="{{ featured.title }}">
+        {% else %}
+          <div class="poster-placeholder"></div>
+        {% endif %}
+        <div class="poster-overlay"></div>
+      </div>
+      <div class="featured-info">
+        <div class="featured-tag"><i class="fa fa-fire"></i> Featured</div>
+        <h3>{{ featured.title }}</h3>
+        <div class="featured-meta">
+          <span class="rating"><i class="fa fa-star"></i> {{ featured.rating }}</span>
+          <span>{{ featured.release_year }}</span>
+          <span>{{ featured.get_genre_display }}</span>
+        </div>
+        <p>{{ featured.description|truncatechars:120 }}</p>
+        <div class="featured-actions">
+          <a href="{{ featured.get_absolute_url }}" class="btn-play"><i class="fa fa-play"></i> Watch Now</a>
+          <form action="{% url 'toggle_watchlist' featured.slug %}" method="POST" class="inline-form">
+            {% csrf_token %}
+            <button type="submit" class="btn-wl"><i class="fa fa-plus"></i> My List</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- CONTINUE WATCHING -->
+{% if continue_watching %}
+<section class="home-section">
+  <div class="section-hd">
+    <div><p class="section-label">Pick Up Where You Left Off</p><h2>Continue Watching</h2></div>
+    <a href="{% url 'profile' %}" class="see-all">View All <i class="fa fa-arrow-right"></i></a>
+  </div>
+  <div class="scroll-row">
+    {% for h in continue_watching %}
+    <div class="cw-card">
+      <a href="{% url 'watch_episode' h.episode.anime.slug h.episode.episode_number %}">
+        <div class="cw-thumb">
+          {% if h.episode.thumbnail %}
+            <img src="{{ h.episode.thumbnail.url }}" alt="">
+          {% else %}
+            <div class="thumb-placeholder tp-{{ forloop.counter }}"></div>
+          {% endif %}
+          <div class="cw-ep-tag">EP {{ h.episode.episode_number }}</div>
+          <div class="cw-progress-bar"><div class="cw-fill" style="width:{{ h.progress_percent }}%"></div></div>
+        </div>
+        <div class="cw-info">
+          <div class="cw-title">{{ h.episode.anime.title }}</div>
+          <div class="cw-sub">{{ h.progress_percent }}% complete</div>
+        </div>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- TRENDING -->
+{% if trending %}
+<section class="home-section">
+  <div class="section-hd">
+    <div><p class="section-label">Most Watched This Week</p><h2>Trending Now</h2></div>
+    <a href="{% url 'trending' %}" class="see-all">See All <i class="fa fa-arrow-right"></i></a>
+  </div>
+  <div class="anime-grid">
+    {% for a in trending %}
+      {% include 'includes/anime_card.html' with anime=a %}
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- MOOD PICKER CTA -->
+<section class="mood-section">
+  <div class="mood-inner">
+    <p class="section-label">Curated For Your Mood</p>
+    <h2>What Are You Feeling?</h2>
+    <div class="mood-grid">
+      <a href="{% url 'mood_picker' %}?mood=action"    class="mood-card mood-action"><span>⚔️</span><strong>Action</strong></a>
+      <a href="{% url 'mood_picker' %}?mood=happy"     class="mood-card mood-happy"><span>😄</span><strong>Happy</strong></a>
+      <a href="{% url 'mood_picker' %}?mood=sad"       class="mood-card mood-sad"><span>😢</span><strong>Emotional</strong></a>
+      <a href="{% url 'mood_picker' %}?mood=adventure" class="mood-card mood-adv"><span>🌟</span><strong>Adventure</strong></a>
+      <a href="{% url 'mood_picker' %}?mood=thriller"  class="mood-card mood-thr"><span>🌙</span><strong>Thriller</strong></a>
+      <a href="{% url 'random_anime' %}"               class="mood-card mood-rand"><span>🎲</span><strong>Surprise Me</strong></a>
+    </div>
+  </div>
+</section>
+
+<!-- NEW RELEASES -->
+{% if new_releases %}
+<section class="home-section">
+  <div class="section-hd">
+    <div><p class="section-label">Just Added</p><h2>New Releases</h2></div>
+    <a href="{% url 'browse' %}?sort=-created_at" class="see-all">Browse All <i class="fa fa-arrow-right"></i></a>
+  </div>
+  <div class="anime-grid">
+    {% for a in new_releases %}
+      {% include 'includes/anime_card.html' with anime=a %}
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- PREMIUM BANNER -->
+{% if not user.is_authenticated or not user.profile.is_premium %}
+<section class="premium-banner-section">
+  <div class="prem-banner">
+    <div class="prem-content">
+      <p class="prem-eyebrow">✦ AniDex Premium</p>
+      <h2>UNLOCK THE FULL EXPERIENCE</h2>
+      <p>Get unlimited access to the complete AniDex library — including simulcasts, exclusive series, and premium-only content. No ads, ever.</p>
+      <ul class="prem-perks">
+        <li><span class="perk-dot"></span> Unlimited premium anime access</li>
+        <li><span class="perk-dot"></span> Ad-free streaming experience</li>
+        <li><span class="perk-dot"></span> Simulcast on premiere day</li>
+        <li><span class="perk-dot"></span> Offline downloads (up to 50 titles)</li>
+      </ul>
+    </div>
+    <div class="prem-cta">
+      <div class="prem-price">
+        <div class="price-lbl">Starting at just</div>
+        <div class="price-val">₹299</div>
+        <div class="price-period">per month · cancel anytime</div>
+      </div>
+      <a href="{% url 'upgrade_premium' %}" class="btn-gold"><i class="fa fa-star"></i> Go Premium Now</a>
+      <div class="trial-note">7-day free trial included</div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}
