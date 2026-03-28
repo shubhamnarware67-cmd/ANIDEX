@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<div class="profile-page">
+  <div class="profile-hero">
+    <div class="profile-avatar-big">{{ user.username|slice:":2"|upper }}</div>
+    <div class="profile-info">
+      <h1>{{ user.username }}</h1>
+      <p>{{ user.email }}</p>
+      <div class="profile-badges">
+        {% if user.profile.is_premium %}
+          <span class="badge-prem-lg"><i class="fa fa-star"></i> Premium Member</span>
+        {% else %}
+          <span class="badge-free">Free Member</span>
+          <a href="{% url 'upgrade_premium' %}" class="btn-gold-sm"><i class="fa fa-crown"></i> Upgrade</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="profile-body">
+    <div class="panel">
+      <div class="panel-hd"><h3><i class="fa fa-history"></i> Watch History</h3></div>
+      <div class="ep-list">
+        {% for h in history %}
+        <div class="ep-row">
+          <div class="ep-thumb">
+            <div class="thumb-placeholder small tp-{{ forloop.counter }}"></div>
+          </div>
+          <div class="ep-info">
+            <div class="ep-title">{{ h.episode.anime.title }}</div>
+            <div class="ep-meta">EP {{ h.episode.episode_number }} · {{ h.progress_percent }}% watched</div>
+          </div>
+          <div class="cw-progress-bar inline" style="width:120px">
+            <div class="cw-fill" style="width:{{ h.progress_percent }}%"></div>
+          </div>
+          <a href="{% url 'watch_episode' h.episode.anime.slug h.episode.episode_number %}" class="btn-ep-play">Resume</a>
+        </div>
+        {% empty %}
+          <div class="empty-state"><p>You haven't watched anything yet. <a href="{% url 'browse' %}">Start watching!</a></p></div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-hd"><h3><i class="fa fa-list"></i> My Watchlist</h3></div>
+      <div class="anime-grid">
+        {% for item in watchlist %}
+          {% include 'includes/anime_card.html' with anime=item.anime %}
+        {% empty %}
+          <div class="empty-state"><p>Nothing in your watchlist yet.</p></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
