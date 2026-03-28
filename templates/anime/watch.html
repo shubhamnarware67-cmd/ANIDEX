@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ anime.title }} EP{{ episode.episode_number }}{% endblock %}
+
+{% block content %}
+<div class="watch-page">
+  <div class="watch-main">
+
+    <!-- VIDEO PLAYER -->
+    <div class="player-wrap">
+      {% if episode.video_url %}
+        <div class="player-iframe-wrap">
+          <iframe src="{{ episode.video_url }}" frameborder="0" allowfullscreen allow="autoplay"></iframe>
+        </div>
+      {% elif episode.video_file %}
+        <video class="video-player" controls autoplay>
+          <source src="{{ episode.video_file.url }}" type="video/mp4">
+          Your browser does not support HTML5 video.
+        </video>
+      {% else %}
+        <div class="no-video">
+          <i class="fa fa-film"></i>
+          <p>Video not available yet.</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- EPISODE TITLE BAR -->
+    <div class="ep-title-bar">
+      <div class="ep-title-info">
+        <a href="{{ anime.get_absolute_url }}" class="ep-anime-link">{{ anime.title }}</a>
+        <h2>EP {{ episode.episode_number }}: {{ episode.title }}</h2>
+        <div class="ep-title-meta">{{ episode.duration }} min · {{ anime.get_genre_display }}</div>
+      </div>
+      <div class="ep-nav-btns">
+        {% if prev_ep %}
+          <a href="{% url 'watch_episode' anime.slug prev_ep.episode_number %}" class="ep-nav-btn">
+            <i class="fa fa-chevron-left"></i> EP {{ prev_ep.episode_number }}
+          </a>
+        {% endif %}
+        {% if next_ep %}
+          <a href="{% url 'watch_episode' anime.slug next_ep.episode_number %}" class="ep-nav-btn primary">
+            EP {{ next_ep.episode_number }} <i class="fa fa-chevron-right"></i>
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if episode.description %}
+    <div class="ep-description">{{ episode.description }}</div>
+    {% endif %}
+
+  </div>
+
+  <!-- SIDEBAR: EPISODE LIST -->
+  <div class="watch-sidebar">
+    <div class="panel">
+      <div class="panel-hd">
+        <h3>{{ anime.title }}</h3>
+        <span class="ep-count-badge">{{ anime.total_episodes }} eps</span>
+      </div>
+      <div class="ep-sidebar-list">
+        {% for ep in anime.episodes.all %}
+        <a href="{% url 'watch_episode' anime.slug ep.episode_number %}"
+           class="ep-sidebar-item {% if ep.episode_number == episode.episode_number %}active{% endif %}">
+          <div class="ep-sid-num">{{ ep.episode_number }}</div>
+          <div class="ep-sid-info">
+            <div class="ep-sid-title">{{ ep.title }}</div>
+            <div class="ep-sid-meta">{{ ep.duration }} min{% if not ep.is_free %} · <span class="prem-tag">P</span>{% endif %}</div>
+          </div>
+          <i class="fa fa-play ep-sid-play"></i>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
