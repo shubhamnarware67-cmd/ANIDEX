@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ anime.title }}{% endblock %}
+
+{% block content %}
+<div class="detail-hero">
+  <div class="detail-bg">
+    {% if anime.thumbnail %}
+      <img src="{{ anime.thumbnail.url }}" alt="" class="detail-bg-img">
+    {% endif %}
+    <div class="detail-bg-overlay"></div>
+  </div>
+  <div class="detail-hero-inner">
+    <div class="detail-poster">
+      {% if anime.thumbnail %}
+        <img src="{{ anime.thumbnail.url }}" alt="{{ anime.title }}">
+      {% else %}
+        <div class="poster-placeholder large"></div>
+      {% endif %}
+    </div>
+    <div class="detail-info">
+      {% if anime.is_premium %}
+        <span class="badge-prem-lg">PREMIUM</span>
+      {% endif %}
+      <h1 class="detail-title">{{ anime.title }}</h1>
+      <div class="detail-meta">
+        <span class="rating"><i class="fa fa-star"></i> {{ anime.rating }}</span>
+        <span>{{ anime.release_year }}</span>
+        <span>{{ anime.get_genre_display }}</span>
+        <span>{{ anime.total_episodes }} Episodes</span>
+        <span class="status-badge status-{{ anime.status }}">{{ anime.get_status_display }}</span>
+      </div>
+      <p class="detail-desc">{{ anime.description }}</p>
+      <div class="detail-actions">
+        {% if episodes %}
+          {% if user.is_authenticated %}
+            <a href="{% url 'watch_episode' anime.slug episodes.first.episode_number %}" class="btn-hero">
+              <i class="fa fa-play"></i> Watch EP 1
+            </a>
+          {% else %}
+            <a href="{% url 'login' %}?next={{ request.path }}" class="btn-hero">
+              <i class="fa fa-lock"></i> Login to Watch
+            </a>
+          {% endif %}
+        {% endif %}
+        {% if user.is_authenticated %}
+        <form action="{% url 'toggle_watchlist' anime.slug %}" method="POST" class="inline-form">
+          {% csrf_token %}
+          <button type="submit" class="btn-hero-outline {% if in_watchlist %}in-list{% endif %}">
+            <i class="fa {% if in_watchlist %}fa-check{% else %}fa-plus{% endif %}"></i>
+            {% if in_watchlist %}In My List{% else %}Add to List{% endif %}
+          </button>
+        </form>
+        {% endif %}
+        {% if anime.trailer_url %}
+          <a href="{{ anime.trailer_url }}" target="_blank" class="btn-hero-outline">
+            <i class="fa fa-film"></i> Trailer
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EPISODE LIST -->
+<div class="detail-body">
+  <div class="detail-main">
+    <div class="panel">
+      <div class="panel-hd">
+        <h3>Episodes <span class="ep-count">({{ episodes.count }})</span></h3>
+      </div>
+      <div class="ep-list">
+        {% for ep in episodes %}
+        <div class="ep-row">
+          <div class="ep-num">{{ ep.episode_number }}</div>
+          <div class="ep-thumb">
+            {% if ep.thumbnail %}
+              <img src="{{ ep.thumbnail.url }}" alt="">
+            {% else %}
+              <div class="thumb-placeholder small tp-{{ forloop.counter }}"></div>
+            {% endif %}
+          </div>
+          <div class="ep-info">
+            <div class="ep-title">{{ ep.title }}</div>
+            <div class="ep-meta">{{ ep.duration }} min{% if not ep.is_free %} · <span class="prem-tag">Premium</span>{% endif %}</div>
+            {% if ep.description %}<div class="ep-desc">{{ ep.description|truncatechars:100 }}</div>{% endif %}
+          </div>
+          <div class="ep-action">
+            {% if user.is_authenticated %}
+              <a href="{% url 'watch_episode' anime.slug ep.episode_number %}" class="btn-ep-play">
+                <i class="fa fa-play"></i> Watch
+              </a>
+            {% else %}
+              <a href="{% url 'login' %}?next={% url 'watch_episode' anime.slug ep.episode_number %}" class="btn-ep-play locked">
+                <i class="fa fa-lock"></i> Login
+              </a>
+            {% endif %}
+          </div>
+        </div>
+        {% empty %}
+          <div class="empty-state"><i class="fa fa-film"></i><p>No episodes available yet.</p></div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- COMMENTS -->
+    <div class="panel">
+      <div class="panel-hd"><h3>Community Comments</h3></div>
+      {% if user.is_authenticated %}
+      <form action="{% url 'post_comment' anime.slug %}" method="POST" class="comment-form">
+        {% csrf_token %}
+        <textarea name="body" placeholder="Share your thoughts about {{ anime.title }}..." rows="3" required></textarea>
+        <button type="submit" class="btn-comment">Post Comment</button>
+      </form>
+      {% else %}
+      <div class="login-prompt"><a href="{% url 'login' %}">Login</a> to join the conversation.</div>
+      {% endif %}
+
+      <div class="comment-list">
+        {% for c in comments %}
+        <div class="comment">
+          <div class="comment-avatar">{{ c.user.username|slice:":2"|upper }}</div>
+          <div class="comment-body">
+            <div class="comment-header">
+              <strong>{{ c.user.username }}</strong>
+              <span class="comment-time">{{ c.created_at|timesince }} ago</span>
+            </div>
+            <p>{{ c.body }}</p>
+          </div>
+        </div>
+        {% empty %}
+          <div class="empty-state"><p>No comments yet. Be the first!</p></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="detail-sidebar">
+    <div class="panel">
+      <div class="panel-hd"><h3>More Like This</h3></div>
+      <div class="related-list">
+        {% for r in related %}
+        <a href="{{ r.get_absolute_url }}" class="related-item">
+          <div class="related-thumb">
+            {% if r.thumbnail %}
+              <img src="{{ r.thumbnail.url }}" alt="">
+            {% else %}
+              <div class="thumb-placeholder small tp-{{ forloop.counter }}"></div>
+            {% endif %}
+          </div>
+          <div class="related-info">
+            <div class="related-title">{{ r.title }}</div>
+            <div class="related-meta"><i class="fa fa-star"></i> {{ r.rating }}</div>
+          </div>
+        </a>
+        {% empty %}
+          <p class="muted">No related anime found.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
