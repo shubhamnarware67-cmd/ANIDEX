@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Search: {{ query }}{% endblock %}
+{% block content %}
+<div class="browse-page">
+  <div class="browse-header">
+    <h1>Search Results</h1>
+    {% if query %}<p>{{ anime_list.count }} results for "<strong>{{ query }}</strong>"</p>{% endif %}
+  </div>
+  <form method="GET" action="{% url 'search' %}" class="filter-bar">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search anime..." style="flex:1">
+    <button type="submit" class="btn-primary-sm"><i class="fa fa-search"></i> Search</button>
+  </form>
+  {% if anime_list %}
+  <div class="anime-grid lg">
+    {% for a in anime_list %}{% include 'includes/anime_card.html' with anime=a %}{% endfor %}
+  </div>
+  {% elif query %}
+  <div class="empty-page">
+    <i class="fa fa-search"></i><h3>No results for "{{ query }}"</h3>
+    <p><a href="{% url 'browse' %}">Browse all anime</a></p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
