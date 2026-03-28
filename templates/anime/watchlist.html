@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}My Watchlist{% endblock %}
+{% block content %}
+<div class="browse-page">
+  <div class="browse-header">
+    <h1><i class="fa fa-list"></i> My Watchlist</h1>
+    <p>{{ items.count }} anime saved</p>
+  </div>
+  {% if items %}
+  <div class="anime-grid lg">
+    {% for item in items %}
+      {% include 'includes/anime_card.html' with anime=item.anime %}
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-page">
+    <i class="fa fa-list"></i>
+    <h3>Your watchlist is empty</h3>
+    <p><a href="{% url 'browse' %}">Browse anime</a> and add some to your list!</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
