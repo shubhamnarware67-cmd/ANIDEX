@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Trending{% endblock %}
+{% block content %}
+<div class="browse-page">
+  <div class="browse-header">
+    <h1><i class="fa fa-fire" style="color:var(--red)"></i> Trending Now</h1>
+    <p>Most watched anime this week</p>
+  </div>
+  <div class="trending-list">
+    {% for a in anime_list %}
+    <div class="trending-item">
+      <div class="tr-rank">{{ forloop.counter }}</div>
+      <div class="tr-thumb">
+        {% if a.thumbnail %}<img src="{{ a.thumbnail.url }}" alt="">
+        {% else %}<div class="thumb-placeholder small tp-{{ forloop.counter }}"></div>{% endif %}
+      </div>
+      <div class="tr-info">
+        <a href="{{ a.get_absolute_url }}" class="tr-title">{{ a.title }}</a>
+        <div class="tr-meta"><span class="rating"><i class="fa fa-star"></i> {{ a.rating }}</span><span>{{ a.get_genre_display }}</span><span>{{ a.views }} views</span></div>
+      </div>
+      {% if a.is_premium %}<span class="badge-prem">PREMIUM</span>{% endif %}
+      <a href="{{ a.get_absolute_url }}" class="btn-ep-play"><i class="fa fa-play"></i> Watch</a>
+    </div>
+    {% empty %}
+    <div class="empty-page"><i class="fa fa-fire"></i><h3>No trending anime yet</h3></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
