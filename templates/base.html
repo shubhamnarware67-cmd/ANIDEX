@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}AniDex{% endblock %} | Anime Streaming Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="{% url 'home' %}" class="nav-logo">ANI<span>DEX</span></a>
+
+    <ul class="nav-links">
+      <li><a href="{% url 'home' %}" {% if request.resolver_match.url_name == 'home' %}class="active"{% endif %}>Home</a></li>
+      <li><a href="{% url 'browse' %}" {% if request.resolver_match.url_name == 'browse' %}class="active"{% endif %}>Browse</a></li>
+      <li><a href="{% url 'trending' %}" {% if request.resolver_match.url_name == 'trending' %}class="active"{% endif %}>Trending</a></li>
+      <li><a href="{% url 'mood_picker' %}" {% if request.resolver_match.url_name == 'mood_picker' %}class="active"{% endif %}>Mood Picker</a></li>
+      <li><a href="{% url 'random_anime' %}"><i class="fa fa-dice"></i> Random</a></li>
+      {% if user.is_authenticated %}
+      <li><a href="{% url 'watchlist' %}" {% if request.resolver_match.url_name == 'watchlist' %}class="active"{% endif %}>My List</a></li>
+      {% endif %}
+    </ul>
+
+    <div class="nav-actions">
+      <!-- Search -->
+      <form action="{% url 'search' %}" method="GET" class="nav-search">
+        <input type="text" name="q" placeholder="Search anime..." value="{{ request.GET.q }}">
+        <button type="submit"><i class="fa fa-search"></i></button>
+      </form>
+
+      {% if user.is_authenticated %}
+        {% if user.profile.is_premium %}
+          <span class="badge-premium"><i class="fa fa-star"></i> Premium</span>
+        {% endif %}
+        <div class="nav-user-menu">
+          <button class="nav-avatar">{{ user.username|slice:":2"|upper }}</button>
+          <div class="dropdown">
+            <a href="{% url 'profile' %}"><i class="fa fa-user"></i> Profile</a>
+            {% if not user.profile.is_premium %}
+              <a href="{% url 'upgrade_premium' %}" class="upgrade-link"><i class="fa fa-crown"></i> Go Premium</a>
+            {% endif %}
+            {% if user.is_staff %}
+              <a href="/admin/"><i class="fa fa-cog"></i> Admin Panel</a>
+            {% endif %}
+            <a href="{% url 'logout' %}" class="logout-link"><i class="fa fa-sign-out-alt"></i> Logout</a>
+          </div>
+        </div>
+      {% else %}
+        <a href="{% url 'login' %}" class="btn-ghost-sm">Sign In</a>
+        <a href="{% url 'register' %}" class="btn-primary-sm">Join Free</a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+
+<!-- MESSAGES -->
+{% if messages %}
+<div class="messages-container">
+  {% for msg in messages %}
+    <div class="alert alert-{{ msg.tags }}">
+      {{ msg }}
+      <button class="alert-close" onclick="this.parentElement.remove()">×</button>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- MAIN CONTENT -->
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="footer-logo">ANI<span>DEX</span></div>
+        <p>Your ultimate anime streaming and tracking platform. Stream, track, and discover anime — all in one place.</p>
+        <p class="footer-credit">Developed by <strong>Shubham Narware</strong></p>
+      </div>
+      <div class="footer-col">
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="{% url 'browse' %}">Browse All</a></li>
+          <li><a href="{% url 'trending' %}">Trending</a></li>
+          <li><a href="{% url 'mood_picker' %}">Mood Picker</a></li>
+          <li><a href="{% url 'random_anime' %}">Random Anime</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Account</h4>
+        <ul>
+          {% if user.is_authenticated %}
+            <li><a href="{% url 'profile' %}">My Profile</a></li>
+            <li><a href="{% url 'watchlist' %}">My Watchlist</a></li>
+            <li><a href="{% url 'upgrade_premium' %}">Go Premium</a></li>
+            <li><a href="{% url 'logout' %}">Logout</a></li>
+          {% else %}
+            <li><a href="{% url 'login' %}">Sign In</a></li>
+            <li><a href="{% url 'register' %}">Register</a></li>
+            <li><a href="{% url 'premium' %}">Premium Plans</a></li>
+          {% endif %}
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>AniDex</h4>
+        <ul>
+          <li><a href="#">About</a></li>
+          <li><a href="#">Contact</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2024 <span>AniDex</span> · Developed by Shubham Narware · All Rights Reserved</p>
+    </div>
+  </div>
+</footer>
+
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
